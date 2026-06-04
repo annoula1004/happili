@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>happili – Regulate your happiness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --aegean:#1B5A8C;
+  --aegean-light:#2980B9;
+  --greek-sun:#FED428;
+  --olive:#7D8C6E;
+  --sand:#E8D4C0;
+  --stone:#F5F0EB;
+  --white:#FFFFFF;
+  --navy:#152230;
+  --text:#1A2530;
+  --muted:#6B7280;
+  --border:#D6DDE4;
+  --success:#5D8A68;
+}
+*{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.7}
+.wrap{min-height:100vh;display:grid;place-items:center;padding:28px 18px}
+.card{max-width:560px;width:100%;text-align:center;padding:12px 18px 28px}
+.logo{width:min(340px,74vw);display:block;margin:0 auto 4px}
+.badge{display:inline-block;margin:0 0 24px;padding:9px 18px;border:none;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:var(--greek-sun)}
+.copy{text-align:left;max-width:48ch;margin:0 auto 28px;font-size:16px;line-height:1.8;color:var(--text)}
+.copy strong{font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:1.05em;color:var(--aegean)}
+.cta-head{font-family:'Young Serif',Georgia,serif;font-size:22px;color:var(--aegean);margin-bottom:4px}
+.cta-sub{font-size:15px;color:var(--muted);margin-bottom:18px}
+.form{display:flex;gap:10px;max-width:420px;margin:0 auto}
+input{flex:1;padding:14px 16px;border:1.5px solid var(--border);border-radius:14px;background:var(--white);font:inherit;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--aegean)}
+button{padding:14px 20px;border:0;border-radius:14px;background:var(--aegean);color:#fff;font:600 15px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s}
+button:hover{background:var(--aegean-light)}
+.thanks{display:none;margin-top:18px;font-size:15px;line-height:1.6;color:var(--success)}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.footer{margin-top:22px;font-size:12px;color:var(--muted)}
+.footer a{color:var(--aegean);text-decoration:none}
+@media(max-width:480px){.form{flex-direction:column}button{width:100%}.copy{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <img class="logo" src="happili.png" alt="happili"/>
+
+    <div class="badge">Coming January 2027</div>
+
+    <div class="copy">
+      <p><strong>Ich bin Anna (44).</strong> Seit Jahren beschäftige ich mich damit, mein Leben so happy wie möglich zu gestalten. Die Challenge: Herausforderungen im Job, zu lange To-do-Listen (beruflich &amp; privat), Konflikte mit dem Partner – und schon weiß man nicht mehr, wie man weitermachen oder priorisieren soll. Beim Versuch, die Kontrolle zu behalten, verliert man den Überblick und die Happiness schwindet.</p>
+      <p>Seit Jahren richte ich mein Leben an einer inneren Happiness-Skala aus, strukturiere meinen Alltag und entwickle Tools, die mir helfen, happy zu sein. Jetzt baue ich <strong>happili</strong>: dein Coach, der dich dabei unterstützt, dein Leben individuell happier zu gestalten.</p>
+    </div>
+
+    <div class="cta-head">Sei dabei von Anfang an.</div>
+    <div class="cta-sub">Trag dich ein – wir melden uns, sobald happili live ist.</div>
+
+    <form class="form" id="wl" onsubmit="event.preventDefault();document.getElementById('thanks').style.display='block';this.style.display='none'">
+      <input type="email" required placeholder="deine@email.de" aria-label="E-Mail-Adresse"/>
+      <button type="submit">Eintragen</button>
+    </form>
+
+    <div class="thanks" id="thanks">Danke – du bist auf der Waitlist. Wir melden uns, sobald happili live geht.</div>
+
+    <div class="note">Kein Spam. Abmeldung jederzeit möglich.</div>
+
+    <div class="footer">© happili 2026 &nbsp;·&nbsp; <a href="#">Instagram</a> &nbsp;·&nbsp; <a href="#">hallo@happili.app</a></div>
+
+  </div>
+</div>
+</body>
+</html>
