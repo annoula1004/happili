@@ -2,691 +2,293 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
 <title>happili – Regulate your happiness</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🙃</text></svg>"/>
+<meta name="description" content="Dein persönlicher Buddy für Self-Regulation."/>
+<meta name="theme-color" content="#1B5A8C"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="happili"/>
+<link rel="manifest" href="/static/manifest.json"/>
+<link rel="apple-touch-icon" href="/static/img/icon-192.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-<style>
-:root {
-  --bg: #FCFAF7;
-  --card: #FFFFFF;
-  --text: #2D2D2D;
-  --muted: #9C98A0;
-  --border: #EBE5DE;
-
-  --greek-blue: #1B5A8C;
-  --greek-blue-lt: #E8F0F7;
-  --greek-sun: #FED428;
-  --greek-sun-lt: #FFF8D6;
-  --greek-olive: #7A8C5C;
-  --greek-olive-lt: #EEF2E7;
-  --greek-stone: #D4CFC4;
-
-  --good: #5BA88C;
-  --warn: #F0A04B;
-  --bad: #C75B5B;
-
-  --shadow: 0 2px 16px rgba(0,0,0,.05);
-  --radius: 18px;
-  --radius-sm: 12px;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  font-weight: 400;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-/* ── Header ──────────────────────── */
-header {
-  text-align: center;
-  padding: 32px 20px 16px;
-}
-.logo {
-  font-size: 48px;
-  margin-bottom: 4px;
-  display: block;
-}
-.app-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--greek-blue);
-  letter-spacing: -0.3px;
-}
-.app-subtitle {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-top: 2px;
-}
-
-/* ── Mode Switcher ──────────────── */
-.mode-switcher {
-  display: flex;
-  gap: 8px;
-  max-width: 440px;
-  margin: 0 auto 20px;
-  padding: 0 20px;
-}
-.mode-btn {
-  flex: 1;
-  padding: 14px 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--card);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--muted);
-  text-align: center;
-  transition: all .2s;
-}
-.mode-btn:hover { border-color: var(--greek-blue); color: var(--greek-blue); }
-.mode-btn.active {
-  background: var(--greek-blue);
-  color: #fff;
-  border-color: var(--greek-blue);
-}
-.mode-btn .emoji { font-size: 20px; display: block; margin-bottom: 4px; }
-
-/* ── Main Content ────────────────── */
-main {
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 0 20px 80px;
-}
-
-/* ── Card ────────────────────────── */
-.card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-}
-.card-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-.card-question {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text);
-  margin-bottom: 16px;
-  line-height: 1.5;
-}
-
-/* ── Happiness Scale ─────────────── */
-.scale-row {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.scale-btn {
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--border);
-  border-radius: 50%;
-  background: var(--card);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  transition: all .15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.scale-btn:hover { border-color: var(--greek-blue); background: var(--greek-blue-lt); }
-.scale-btn.selected {
-  background: var(--greek-blue);
-  color: #fff;
-  border-color: var(--greek-blue);
-  transform: scale(1.08);
-}
-
-.scale-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 6px;
-  padding: 0 4px;
-}
-
-/* ── Textarea ────────────────────── */
-.textarea-wrap {
-  position: relative;
-  margin-top: 12px;
-}
-textarea {
-  width: 100%;
-  min-height: 90px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 14px 50px 14px 14px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.6;
-  resize: vertical;
-  background: var(--card);
-  color: var(--text);
-  transition: border-color .2s;
-}
-textarea:focus { outline: none; border-color: var(--greek-blue); }
-
-/* ── Voice Button ────────────────── */
-.mic-btn {
-  position: absolute;
-  right: 10px;
-  bottom: 14px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: var(--greek-blue-lt);
-  color: var(--greek-blue);
-  cursor: pointer;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all .2s;
-}
-.mic-btn:hover { background: var(--greek-blue); color: #fff; }
-.mic-btn.recording {
-  background: #FF4757;
-  color: #fff;
-  animation: pulse 1.2s infinite;
-}
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255,71,87,.4); }
-  50% { box-shadow: 0 0 0 12px rgba(255,71,87,0); }
-}
-
-/* ── Save Button ─────────────────── */
-.save-btn {
-  width: 100%;
-  padding: 16px;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--greek-blue);
-  color: #fff;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .2s;
-  letter-spacing: 0.2px;
-  margin-top: 8px;
-}
-.save-btn:hover { background: #15527A; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(27,90,140,.25); }
-.save-btn:active { transform: translateY(0); }
-.save-btn.saved { background: var(--good); }
-
-/* ── Toast ───────────────────────── */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #2D2D2D;
-  color: #fff;
-  padding: 12px 24px;
-  border-radius: 30px;
-  font-size: 14px;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity .3s;
-  pointer-events: none;
-  z-index: 1000;
-}
-.toast.show { opacity: 1; }
-
-/* ── Quick Stats ─────────────────── */
-.quick-stats {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.stat-chip {
-  flex: 1;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 10px;
-  text-align: center;
-  box-shadow: var(--shadow);
-}
-.stat-chip .value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--greek-blue);
-}
-.stat-chip .label {
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-.stat-chip .trend { font-size: 10px; margin-top: 2px; }
-.trend-up { color: var(--good); }
-.trend-down { color: var(--bad); }
-
-/* ── Buddy Messages ──────────────── */
-.buddy-msg {
-  background: var(--greek-sun-lt);
-  border: 1px solid var(--greek-sun);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #5A4A1A;
-  margin-bottom: 16px;
-  text-align: center;
-}
-.buddy-msg .buddy-emoji { font-size: 24px; }
-
-/* ── Responsive ──────────────────── */
-@media (max-width: 480px) {
-  header { padding-top: 20px; }
-  .logo { font-size: 40px; }
-  .card { padding: 18px; }
-  .scale-btn { width: 36px; height: 36px; font-size: 14px; }
-}
-</style>
+<link rel="stylesheet" href="/static/css/app.css"/>
 </head>
 <body>
 
-<!-- Toast Notification -->
-<div class="toast" id="toast"></div>
-
-<!-- Header -->
-<header>
-  <span class="logo">🙃</span>
-  <h1 class="app-title">happili</h1>
-  <p class="app-subtitle">Regulate your happiness</p>
-</header>
-
-<!-- Mode Switcher -->
-<div class="mode-switcher">
-  <button class="mode-btn active" id="btn-checkin" onclick="switchMode('checkin')">
-    <span class="emoji">☀️</span> Check-in
-  </button>
-  <button class="mode-btn" id="btn-review" onclick="switchMode('review')">
-    <span class="emoji">🌙</span> Review
-  </button>
+<!-- ═══ SPLASH SCREEN ═══ -->
+<div id="splash">
+  <div class="splash-content">
+    <div class="splash-emoji">🙃</div>
+    <h1>happili</h1>
+    <p>Regulate your happiness</p>
+  </div>
 </div>
 
-<!-- Main Content -->
-<main>
+<!-- ═══ APP SHELL ═══ -->
+<div id="app">
 
-  <!-- Quick Stats (shown when data exists) -->
-  <div class="quick-stats" id="quickStats" style="display:none">
-    <div class="stat-chip">
-      <div class="value" id="statHappiness">–</div>
-      <div class="label">Ø Happiness</div>
-      <div class="trend" id="trendHappiness"></div>
-    </div>
-    <div class="stat-chip">
-      <div class="value" id="statEnergy">–</div>
-      <div class="label">Ø Energie</div>
-      <div class="trend" id="trendEnergy"></div>
-    </div>
-    <div class="stat-chip">
-      <div class="value" id="statStress">–</div>
-      <div class="label">Ø Stress</div>
-      <div class="trend" id="trendStress"></div>
-    </div>
-  </div>
+  <!-- Header -->
+  <header class="app-header">
+    <span class="header-emoji">🙃</span>
+    <h1 class="header-title">happili</h1>
+  </header>
 
-  <!-- Buddy Message -->
-  <div class="buddy-msg" id="buddyMsg">
-    <span class="buddy-emoji">🙃</span>
-    <p id="buddyText">Hey! Lass uns kurz checken, wie's dir heute Morgen geht.</p>
-  </div>
+  <!-- Main Content Area (swipeable pages) -->
+  <main class="app-main" id="appMain">
 
-  <!-- HAPPINESS SCALE -->
-  <div class="card">
-    <div class="card-label" id="scaleLabel">Happiness-Skala</div>
-    <div class="card-question" id="scaleQuestion">Wie happy bist du gerade – von 1 (null) bis 10 (komplett)?</div>
-    <div class="scale-row" id="scaleRow"></div>
-    <div class="scale-labels">
-      <span>1 – gar nicht</span>
-      <span>10 – komplett happy</span>
-    </div>
-  </div>
+    <!-- PAGE: Home -->
+    <section class="page active" id="page-home">
+      <!-- Quick Mood -->
+      <div class="mood-card card">
+        <div class="mood-header">
+          <span id="greetingEmoji">☀️</span>
+          <div>
+            <h2 id="greeting">Guten Morgen, Anna!</h2>
+            <p class="mood-date" id="todayDate"></p>
+          </div>
+        </div>
+        <div class="quick-stats-row" id="quickStatsRow" style="display:none">
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="miniHappiness">–</span>
+            <span class="mini-stat-lbl">Ø Happy</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="miniEnergy">–</span>
+            <span class="mini-stat-lbl">Ø Energie</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="miniStress">–</span>
+            <span class="mini-stat-lbl">Ø Stress</span>
+          </div>
+        </div>
+      </div>
 
-  <!-- ENERGY SCALE -->
-  <div class="card">
-    <div class="card-label">Energie-Level</div>
-    <div class="card-question">Wie viel Energie hast du gerade?</div>
-    <div class="scale-row" id="energyRow"></div>
-    <div class="scale-labels">
-      <span>1 – leer</span>
-      <span>10 – voller Energie</span>
-    </div>
-  </div>
+      <!-- Quick Actions -->
+      <div class="actions-grid">
+        <button class="action-card action-checkin" onclick="openCheckin()">
+          <span class="action-emoji">☀️</span>
+          <span class="action-label">Check-in</span>
+          <span class="action-sub">Heute starten</span>
+        </button>
+        <button class="action-card action-review" onclick="openReview()">
+          <span class="action-emoji">🌙</span>
+          <span class="action-label">Review</span>
+          <span class="action-sub">Tag reflektieren</span>
+        </button>
+        <button class="action-card action-stats" onclick="navigateTo('stats')">
+          <span class="action-emoji">📊</span>
+          <span class="action-label">Stats</span>
+          <span class="action-sub">Deine Trends</span>
+        </button>
+        <button class="action-card action-settings" onclick="navigateTo('history')">
+          <span class="action-emoji">📋</span>
+          <span class="action-label">Verlauf</span>
+          <span class="action-sub">Alle Einträge</span>
+        </button>
+      </div>
 
-  <!-- STRESS SCALE -->
-  <div class="card">
-    <div class="card-label">Stress-Level</div>
-    <div class="card-question">Wie gestresst fühlst du dich?</div>
-    <div class="scale-row" id="stressRow"></div>
-    <div class="scale-labels">
-      <span>1 – total entspannt</span>
-      <span>10 – extrem gestresst</span>
-    </div>
-  </div>
+      <!-- Buddy Tip -->
+      <div class="buddy-tip" id="buddyTip">
+        <span>🙃</span>
+        <p id="buddyMessage">Regelmässige Check-ins helfen dir, deine Muster zu erkennen. Los geht's?</p>
+      </div>
+    </section>
 
-  <!-- NOTES -->
-  <div class="card">
-    <div class="card-label" id="notesLabel">Deine Gedanken</div>
-    <div class="card-question" id="notesQuestion">
-      Was beschäftigt dich gerade? Was ist dir heute wichtig?
-    </div>
-    <div class="textarea-wrap">
-      <textarea id="notesInput" placeholder="Schreib hier oder sprich ein..."></textarea>
-      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Spracheingabe">🎤</button>
-    </div>
-  </div>
+    <!-- PAGE: Check-in Form -->
+    <section class="page" id="page-checkin">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigateTo('home')">←</button>
+        <h2>☀️ Check-in</h2>
+        <div></div>
+      </div>
+      <div class="form-content">
+        <div class="card">
+          <label class="form-label">Wie happy bist du gerade?</label>
+          <div class="scale-row" id="checkinHappinessScale"></div>
+          <div class="scale-range"><span>1 – gar nicht</span><span>10 – komplett happy</span></div>
+        </div>
+        <div class="card">
+          <label class="form-label">Wie viel Energie hast du?</label>
+          <div class="scale-row" id="checkinEnergyScale"></div>
+          <div class="scale-range"><span>1 – leer</span><span>10 – voller Energie</span></div>
+        </div>
+        <div class="card">
+          <label class="form-label">Wie gestresst bist du?</label>
+          <div class="scale-row" id="checkinStressScale"></div>
+          <div class="scale-range"><span>1 – entspannt</span><span>10 – extrem</span></div>
+        </div>
+        <div class="card">
+          <label class="form-label">Deine Gedanken</label>
+          <textarea id="checkinNotes" placeholder="Was beschäftigt dich heute? Sprich oder schreib..."></textarea>
+          <button class="mic-btn-inline" onclick="startVoice('checkinNotes')" id="micCheckin">🎤</button>
+        </div>
+        <button class="btn-primary" onclick="saveCheckin()">
+          ✨ Check-in speichern
+        </button>
+        <div class="form-result" id="checkinResult"></div>
+      </div>
+    </section>
 
-  <!-- GRATITUDE (Review mode) -->
-  <div class="card" id="gratitudeCard" style="display:none">
-    <div class="card-label">Dankbarkeit</div>
-    <div class="card-question">Wofür bist du heute dankbar?</div>
-    <div class="textarea-wrap">
-      <textarea id="gratitudeInput" placeholder="3 Dinge, die heute gut waren..."></textarea>
-      <button class="mic-btn" onclick="toggleMic('gratitudeInput')" title="Spracheingabe">🎤</button>
-    </div>
-  </div>
+    <!-- PAGE: Review Form -->
+    <section class="page" id="page-review">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigateTo('home')">←</button>
+        <h2>🌙 Review</h2>
+        <div></div>
+      </div>
+      <div class="form-content">
+        <div class="card">
+          <label class="form-label">Wie happy warst du heute?</label>
+          <div class="scale-row" id="reviewHappinessScale"></div>
+          <div class="scale-range"><span>1 – gar nicht</span><span>10 – komplett happy</span></div>
+        </div>
+        <div class="card">
+          <label class="form-label">Energie-Level heute</label>
+          <div class="scale-row" id="reviewEnergyScale"></div>
+          <div class="scale-range"><span>1 – leer</span><span>10 – voller Energie</span></div>
+        </div>
+        <div class="card">
+          <label class="form-label">Stress-Level heute</label>
+          <div class="scale-row" id="reviewStressScale"></div>
+          <div class="scale-range"><span>1 – entspannt</span><span>10 – extrem</span></div>
+        </div>
+        <div class="card">
+          <label class="form-label">Dein Tagesrückblick</label>
+          <textarea id="reviewNotes" placeholder="Wie war dein Tag?"></textarea>
+          <button class="mic-btn-inline" onclick="startVoice('reviewNotes')" id="micReview">🎤</button>
+        </div>
+        <div class="card">
+          <label class="form-label">Wofür bist du dankbar?</label>
+          <textarea id="reviewGratitude" placeholder="3 Dinge, die heute gut waren..."></textarea>
+          <button class="mic-btn-inline" onclick="startVoice('reviewGratitude')" id="micGratitude">🎤</button>
+        </div>
+        <div class="card">
+          <label class="form-label">Dein Win heute ✨</label>
+          <textarea id="reviewWin" placeholder="Dein persönlicher Erfolg..."></textarea>
+          <button class="mic-btn-inline" onclick="startVoice('reviewWin')" id="micWin">🎤</button>
+        </div>
+        <button class="btn-primary" onclick="saveReview()">
+          🌙 Review speichern
+        </button>
+        <div class="form-result" id="reviewResult"></div>
+      </div>
+    </section>
 
-  <!-- CHALLENGE (Review mode) -->
-  <div class="card" id="challengeCard" style="display:none">
-    <div class="card-label">Challenge</div>
-    <div class="card-question">Was war heute die größte Herausforderung?</div>
-    <div class="textarea-wrap">
-      <textarea id="challengeInput" placeholder="Was hat dich heute gefordert?"></textarea>
-      <button class="mic-btn" onclick="toggleMic('challengeInput')" title="Spracheingabe">🎤</button>
-    </div>
-  </div>
+    <!-- PAGE: Stats -->
+    <section class="page" id="page-stats">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigateTo('home')">←</button>
+        <h2>📊 Stats</h2>
+        <div></div>
+      </div>
+      <div class="form-content">
+        <div class="card">
+          <label class="form-label">Zeitraum</label>
+          <select id="statsDays" onchange="loadStats()" class="form-select">
+            <option value="7">Letzte 7 Tage</option>
+            <option value="14">Letzte 14 Tage</option>
+            <option value="30">Letzte 30 Tage</option>
+          </select>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <span class="stat-val" id="statAvgHappy">–</span>
+            <span class="stat-lbl">Ø Happiness</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" id="statAvgEnergy">–</span>
+            <span class="stat-lbl">Ø Energie</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" id="statAvgStress">–</span>
+            <span class="stat-lbl">Ø Stress</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" id="statTotal">–</span>
+            <span class="stat-lbl">Einträge</span>
+          </div>
+        </div>
+        <!-- Simple bar chart -->
+        <div class="card">
+          <label class="form-label">Happiness Trend</label>
+          <div class="bar-chart" id="happinessChart"></div>
+        </div>
+      </div>
+    </section>
 
-  <!-- WIN (Review mode) -->
-  <div class="card" id="winCard" style="display:none">
-    <div class="card-label">Dein Win</div>
-    <div class="card-question">Was war heute dein persönlicher Erfolg?</div>
-    <div class="textarea-wrap">
-      <textarea id="winInput" placeholder="Dein Highlight des Tages..."></textarea>
-      <button class="mic-btn" onclick="toggleMic('winInput')" title="Spracheingabe">🎤</button>
-    </div>
-  </div>
+    <!-- PAGE: History -->
+    <section class="page" id="page-history">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigateTo('home')">←</button>
+        <h2>📋 Verlauf</h2>
+        <div></div>
+      </div>
+      <div class="form-content">
+        <div class="card">
+          <label class="form-label">Filter</label>
+          <select id="historyFilter" onchange="loadHistory()" class="form-select">
+            <option value="">Alle Einträge</option>
+            <option value="checkin">☀️ Check-ins</option>
+            <option value="review">🌙 Reviews</option>
+          </select>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
 
-  <!-- SAVE BUTTON -->
-  <button class="save-btn" id="saveBtn" onclick="saveEntry()">
-    ✨ Eintrag speichern
-  </button>
+    <!-- PAGE: PWA Install Prompt -->
+    <section class="page" id="page-install" style="display:none">
+      <div class="form-content" style="text-align:center; padding-top: 40px;">
+        <div style="font-size:64px">🙃</div>
+        <h2>happili installieren</h2>
+        <p style="color:var(--muted)">Installiere happili auf deinem Home-Bildschirm für schnellen Zugriff – auch offline.</p>
+        <button class="btn-primary" onclick="installPWA()" id="installBtn" style="display:none; margin-top:16px">
+          📲 Jetzt installieren
+        </button>
+        <p id="installHint" style="font-size:13px; color:var(--muted); margin-top:12px">
+          📱 iPhone: Teilen → „Zum Home-Bildschirm"<br/>
+          🤖 Android: ⋮ → „Installieren"
+        </p>
+      </div>
+    </section>
 
-</main>
+  </main>
 
-<script>
-// ═══════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════
-let currentMode = 'checkin';
-let currentScores = { happiness: null, energy: null, stress: null };
-let recognition = null;
-let activeMicTarget = 'notesInput';
+  <!-- Bottom Tab Bar (like native apps) -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-page="home" onclick="navigateTo('home')">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-text">Home</span>
+    </button>
+    <button class="tab-btn" data-page="checkin" onclick="openCheckin()">
+      <span class="tab-icon">☀️</span>
+      <span class="tab-text">Check-in</span>
+    </button>
+    <button class="tab-btn" data-page="review" onclick="openReview()">
+      <span class="tab-icon">🌙</span>
+      <span class="tab-text">Review</span>
+    </button>
+    <button class="tab-btn" data-page="stats" onclick="navigateTo('stats')">
+      <span class="tab-icon">📊</span>
+      <span class="tab-text">Stats</span>
+    </button>
+  </nav>
 
-// ═══════════════════════════════════════════════════
-// BUILD SCALE BUTTONS
-// ═══════════════════════════════════════════════════
-function buildScale(containerId, scoreKey) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = '';
-  for (let i = 1; i <= 10; i++) {
-    const btn = document.createElement('button');
-    btn.className = 'scale-btn';
-    btn.textContent = i;
-    btn.onclick = () => selectScore(containerId, scoreKey, i, btn);
-    container.appendChild(btn);
-  }
-}
+</div>
 
-function selectScore(containerId, scoreKey, value, btn) {
-  currentScores[scoreKey] = value;
-  // Deselect all in this container
-  const container = document.getElementById(containerId);
-  container.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-}
+<!-- Toast -->
+<div class="toast" id="toast"></div>
 
-// Init scales
-buildScale('scaleRow', 'happiness');
-buildScale('energyRow', 'energy');
-buildScale('stressRow', 'stress');
+<!-- Voice Recording Indicator -->
+<div class="voice-overlay" id="voiceOverlay" style="display:none">
+  <div class="voice-pulse"></div>
+  <p>🎤 Sprich jetzt...</p>
+  <button class="btn-secondary" onclick="stopVoice()">Fertig</button>
+</div>
 
-// ═══════════════════════════════════════════════════
-// MODE SWITCHING
-// ═══════════════════════════════════════════════════
-function switchMode(mode) {
-  currentMode = mode;
-  const isCheckin = mode === 'checkin';
-
-  // Update buttons
-  document.getElementById('btn-checkin').classList.toggle('active', isCheckin);
-  document.getElementById('btn-review').classList.toggle('active', !isCheckin);
-
-  // Toggle review-only cards
-  document.getElementById('gratitudeCard').style.display = isCheckin ? 'none' : '';
-  document.getElementById('challengeCard').style.display = isCheckin ? 'none' : '';
-  document.getElementById('winCard').style.display = isCheckin ? 'none' : '';
-
-  // Update labels & buddy message
-  if (isCheckin) {
-    document.getElementById('scaleQuestion').textContent =
-      'Wie happy bist du gerade – von 1 (null) bis 10 (komplett)?';
-    document.getElementById('notesQuestion').textContent =
-      'Was steht heute an? Was beschäftigt dich?';
-    document.getElementById('buddyText').textContent =
-      'Hey! Lass uns kurz checken, wie\'s dir heute Morgen geht. ☀️';
-    document.getElementById('notesLabel').textContent = 'Fokus für heute';
-  } else {
-    document.getElementById('scaleQuestion').textContent =
-      'Wie happy warst du heute insgesamt?';
-    document.getElementById('notesQuestion').textContent =
-      'Wie war dein Tag? Was hast du erlebt?';
-    document.getElementById('buddyText').textContent =
-      'Zeit für deinen Tagesrückblick. Wie lief\'s? 🌙';
-    document.getElementById('notesLabel').textContent = 'Tagesrückblick';
-  }
-
-  // Reset save button
-  const saveBtn = document.getElementById('saveBtn');
-  saveBtn.textContent = isCheckin ? '✨ Check-in speichern' : '🌙 Review speichern';
-  saveBtn.classList.remove('saved');
-}
-
-// ═══════════════════════════════════════════════════
-// SAVE ENTRY
-// ═══════════════════════════════════════════════════
-async function saveEntry() {
-  const saveBtn = document.getElementById('saveBtn');
-
-  const entry = {
-    type: currentMode,
-    happiness: currentScores.happiness,
-    energy: currentScores.energy,
-    stress: currentScores.stress,
-    notes: document.getElementById('notesInput').value.trim(),
-    gratitude: document.getElementById('gratitudeInput')?.value.trim() || '',
-    challenge: document.getElementById('challengeInput')?.value.trim() || '',
-    win: document.getElementById('winInput')?.value.trim() || '',
-  };
-
-  if (!entry.happiness && !entry.notes) {
-    showToast('Bitte wähle mindestens deine Happiness-Skala oder schreib einen Gedanken 🙃');
-    return;
-  }
-
-  saveBtn.textContent = '⏳ Speichere...';
-  saveBtn.disabled = true;
-
-  try {
-    const resp = await fetch('/api/entry', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(entry),
-    });
-    const data = await resp.json();
-
-    if (data.status === 'ok') {
-      saveBtn.classList.add('saved');
-      saveBtn.textContent = '✅ Gespeichert!';
-      showToast('Eintrag gespeichert 🙃');
-      loadQuickStats();
-    } else {
-      showToast('Fehler: ' + (data.error || 'Unbekannt'));
-      saveBtn.textContent = '✨ Nochmal versuchen';
-    }
-  } catch (e) {
-    showToast('Keine Verbindung – bitte später versuchen');
-    saveBtn.textContent = '✨ Nochmal versuchen';
-  }
-
-  saveBtn.disabled = false;
-  setTimeout(() => {
-    if (saveBtn.classList.contains('saved')) {
-      saveBtn.classList.remove('saved');
-      saveBtn.textContent = currentMode === 'checkin' ? '✨ Check-in speichern' : '🌙 Review speichern';
-    }
-  }, 2500);
-}
-
-// ═══════════════════════════════════════════════════
-// QUICK STATS
-// ═══════════════════════════════════════════════════
-async function loadQuickStats() {
-  try {
-    const resp = await fetch('/api/stats?days=7');
-    const data = await resp.json();
-
-    const stats = document.getElementById('quickStats');
-    if (data.avg_happiness !== null) {
-      stats.style.display = 'flex';
-      document.getElementById('statHappiness').textContent = data.avg_happiness;
-      document.getElementById('statEnergy').textContent =
-        data.energy_trend.length > 0
-          ? Math.round(data.energy_trend.reduce((s, d) => s + d.value, 0) / data.energy_trend.length * 10) / 10
-          : '–';
-      document.getElementById('statStress').textContent =
-        data.stress_trend.length > 0
-          ? Math.round(data.stress_trend.reduce((s, d) => s + d.value, 0) / data.stress_trend.length * 10) / 10
-          : '–';
-    }
-  } catch (e) {
-    // Silently fail – stats are optional
-  }
-}
-
-// ═══════════════════════════════════════════════════
-// VOICE INPUT (Web Speech API)
-// ═══════════════════════════════════════════════════
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let isRecording = false;
-
-function toggleMic(targetId) {
-  if (targetId) activeMicTarget = targetId;
-
-  if (!SpeechRecognition) {
-    showToast('Spracheingabe wird in deinem Browser nicht unterstützt 🎤');
-    return;
-  }
-
-  if (isRecording) {
-    stopRecording();
-  } else {
-    startRecording();
-  }
-}
-
-function startRecording() {
-  recognition = new SpeechRecognition();
-  recognition.lang = 'de-DE';
-  recognition.interimResults = false;
-  recognition.continuous = false;
-
-  recognition.onstart = () => {
-    isRecording = true;
-    document.getElementById('micBtn').classList.add('recording');
-    document.getElementById('micBtn').textContent = '⏹';
-    showToast('🎤 Sprich jetzt...');
-  };
-
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    const target = document.getElementById(activeMicTarget);
-    if (target) {
-      target.value = (target.value + ' ' + transcript).trim();
-    }
-  };
-
-  recognition.onerror = (event) => {
-    console.error('Speech error:', event.error);
-    showToast('Spracheingabe-Fehler: ' + event.error);
-    stopRecording();
-  };
-
-  recognition.onend = () => {
-    stopRecording();
-  };
-
-  recognition.start();
-}
-
-function stopRecording() {
-  isRecording = false;
-  document.getElementById('micBtn').classList.remove('recording');
-  document.getElementById('micBtn').textContent = '🎤';
-  if (recognition) {
-    try { recognition.stop(); } catch (e) {}
-    recognition = null;
-  }
-}
-
-// ═══════════════════════════════════════════════════
-// TOAST
-// ═══════════════════════════════════════════════════
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.classList.add('show');
-  clearTimeout(toast._timeout);
-  toast._timeout = setTimeout(() => toast.classList.remove('show'), 2200);
-}
-
-// ═══════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════
-loadQuickStats();
-</script>
+<script src="/static/js/app.js"></script>
 </body>
 </html>
