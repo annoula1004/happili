@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>happili – Regulate your happiness</title>
+<meta name="description" content="happili ist dein persönlicher Buddy für Self-Regulation. Coming January 2027."/>
+<meta property="og:title" content="happili – Regulate your happiness"/>
+<meta property="og:description" content="Dein persönlicher Buddy für Self-Regulation. Coming January 2027."/>
+<meta property="og:type" content="website"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🙃</text></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --aegean-dark: #1B5A8C;
+  --aegean-light: #3A7AB5;
+  --greek-sun: #FED428;
+  --greek-sun-light: #FFF3B8;
+  --greek-olive: #7A8C5C;
+  --greek-stone: #D4CFC4;
+  --deep-navy: #0F2D44;
+  --warm-white: #FCFAF7;
+  --white: #FFFFFF;
+  --muted-grey: #6B7280;
+  --text: #1F2937;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  background: var(--white);
+  color: var(--text);
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+/* ── Hero ─────────────────────────── */
+.hero {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F6F0 100%);
+}
+
+.logo {
+  max-width: 320px;
+  width: 70vw;
+  margin-bottom: 24px;
+}
+
+.coming-badge {
+  display: inline-block;
+  background: var(--aegean-dark);
+  color: var(--white);
+  padding: 10px 28px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+
+.copy {
+  max-width: 580px;
+  margin: 0 auto 32px;
+  font-size: 16px;
+  font-weight: 300;
+  color: var(--text);
+  text-align: left;
+  line-height: 1.9;
+}
+
+.copy p { margin-bottom: 16px; }
+.copy strong { font-weight: 600; color: var(--aegean-dark); }
+
+/* ── Divider ──────────────────────── */
+.divider {
+  width: 40px;
+  height: 3px;
+  background: var(--greek-sun);
+  margin: 8px auto 24px;
+  border-radius: 2px;
+}
+
+/* ── Signup Section ───────────────── */
+.signup-headline {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--aegean-dark);
+  margin-bottom: 4px;
+}
+.signup-sub {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted-grey);
+  margin-bottom: 16px;
+}
+
+.signup-form {
+  display: flex;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.signup-form input[type="email"] {
+  flex: 1;
+  min-width: 240px;
+  padding: 14px 18px;
+  border: 2px solid var(--greek-stone);
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  transition: border-color .2s;
+  background: var(--white);
+}
+.signup-form input[type="email"]:focus {
+  outline: none;
+  border-color: var(--aegean-dark);
+}
+
+.signup-form button {
+  padding: 14px 32px;
+  background: var(--aegean-dark);
+  color: var(--white);
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.signup-form button:hover {
+  background: var(--deep-navy);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(27,90,140,.3);
+}
+.signup-form button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.signup-msg {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 20px;
+}
+.signup-msg.success { color: var(--greek-olive); }
+.signup-msg.error { color: #C75B5B; }
+
+/* ── Footer ───────────────────────── */
+.footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 11px;
+  color: var(--muted-grey);
+  font-weight: 400;
+}
+.footer a { color: var(--muted-grey); text-decoration: underline; }
+
+/* ── Responsive ──────────────────── */
+@media (max-width: 480px) {
+  .copy { font-size: 15px; }
+  .signup-form { flex-direction: column; align-items: stretch; }
+  .signup-form button { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+
+  <!-- Logo with Claim integrated (replace src with actual logo) -->
+  <!-- If you have a logo PNG, place it at: landing/assets/logo.png -->
+  <div style="font-size: clamp(60px, 15vw, 100px); margin-bottom: 8px;">🙃</div>
+  <div style="font-size: clamp(24px, 6vw, 36px); font-weight: 700; color: var(--aegean-dark); letter-spacing: -0.5px; margin-bottom: 4px;">happili</div>
+  <div style="font-size: 13px; font-weight: 500; color: var(--muted-grey); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 24px;">Regulate your happiness</div>
+
+  <div class="coming-badge">Coming January 2027</div>
+
+  <div class="copy">
+    <p>Ich bin Anna (44). Seit Jahren beschäftige ich mich damit, mein Leben so happy wie möglich zu gestalten.</p>
+
+    <p><strong>Die Challenge:</strong> Herausforderungen im Job, zu lange To-do-Listen (beruflich & privat), Konflikte mit dem Partner – und schon weißt du nicht mehr, wie du weitermachen oder priorisieren sollst. Bei dem Versuch, die Kontrolle zu behalten, verlierst du den Überblick – und die Happiness schwindet.</p>
+
+    <p>Seit Jahren richte ich mein Leben auf Basis einer <strong>inneren Happiness-Skala</strong> aus, strukturiere meinen Alltag und entwickle Tools, die mir helfen, wirklich happy zu sein.</p>
+
+    <p>Jetzt baue ich <strong>happili</strong>: ein Buddy, der dich dabei unterstützt – individuell, auf deine Bedürfnisse abgestimmt – dein Leben mehr happy zu gestalten.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="signup-headline">Sei dabei von Anfang an.</div>
+  <div class="signup-sub">Trag dich ein – wir melden uns, sobald happili live ist.</div>
+
+  <form class="signup-form" onsubmit="handleSignup(event)">
+    <input type="email" id="emailInput" placeholder="Deine E-Mail-Adresse" required/>
+    <button type="submit" id="signupBtn">✨ Eintragen</button>
+  </form>
+  <div class="signup-msg" id="signupMsg"></div>
+
+</section>
+
+<footer class="footer">
+  &copy; 2026 happili – Anna Kurmulis &nbsp;·&nbsp;
+  <a href="#">Impressum</a> &nbsp;·&nbsp;
+  <a href="#">Datenschutz</a>
+</footer>
+
+<script>
+async function handleSignup(e) {
+  e.preventDefault();
+  const email = document.getElementById('emailInput').value.trim();
+  const btn = document.getElementById('signupBtn');
+  const msg = document.getElementById('signupMsg');
+
+  if (!email) return;
+
+  btn.disabled = true;
+  btn.textContent = '⏳';
+  msg.textContent = '';
+  msg.className = 'signup-msg';
+
+  try {
+    const resp = await fetch('https://happili.onrender.com/api/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await resp.json();
+
+    if (data.status === 'ok') {
+      msg.textContent = data.message;
+      msg.className = 'signup-msg success';
+      document.getElementById('emailInput').value = '';
+      btn.textContent = '✅ Done!';
+    } else {
+      msg.textContent = data.error || 'Etwas ist schiefgegangen.';
+      msg.className = 'signup-msg error';
+      btn.textContent = '✨ Eintragen';
+    }
+  } catch (err) {
+    msg.textContent = 'Verbindungsfehler – bitte später versuchen.';
+    msg.className = 'signup-msg error';
+    btn.textContent = '✨ Eintragen';
+  }
+
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
