@@ -29,3 +29,5 @@ Thumbs.db
 
 # Logs
 *.log
+app/happili.db
+*.db

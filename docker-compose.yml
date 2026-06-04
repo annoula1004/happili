@@ -1,0 +1,31 @@
+# ── happili – Docker Compose ──────────────────────────────────
+# Start:  docker compose up -d
+# Stop:   docker compose down
+# Logs:   docker compose logs -f
+
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: happili-app
+    ports:
+      - "8080:8080"
+    volumes:
+      # Persist SQLite database outside container
+      - happili_data:/app/app/data
+      # Mount source for hot-reload during development
+      - ./app:/app/app
+    environment:
+      - FLASK_DEBUG=1
+      - DATABASE_URL=sqlite:///app/data/happili.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  happili_data:
+    driver: local

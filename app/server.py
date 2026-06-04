@@ -1,74 +1,53 @@
 """
 happili – Regulate your happiness.
 Personal AI buddy for daily self-regulation.
-Flask backend with voice-ready check-ins and reviews.
+Flask backend with SQLAlchemy ORM (SQLite → PostgreSQL ready).
 """
 
-from flask import Flask, render_template, request, jsonify, send_from_directory
-from datetime import datetime
-import json
+from flask import Flask, render_template, request, jsonify
+from datetime import datetime, date, timedelta
+from sqlalchemy import func
 import os
-import uuid
+
+try:
+    from app.models import (
+        init_db, get_db, SessionLocal,
+        User, Entry, WaitlistEntry, Review, Question,
+        seed_questions,
+    )
+except ImportError:
+    from models import (
+        init_db, get_db, SessionLocal,
+        User, Entry, WaitlistEntry, Review, Question,
+        seed_questions,
+    )
 
 app = Flask(__name__)
 
-# ── Configuration ────────────────────────────────────────────
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "entries")
-WAITLIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "waitlist.json")
-os.makedirs(DATA_DIR, exist_ok=True)
+# ── Init Database ─────────────────────────────────────────────
+init_db()
 
-# ── Helper Functions ─────────────────────────────────────────
-def _generate_id():
-    return uuid.uuid4().hex[:8]
+# Seed default questions on first run
+db_seed = SessionLocal()
+try:
+    seed_questions(db_seed)
+finally:
+    db_seed.close()
 
-def _now():
-    return datetime.now().isoformat()
-
-def _today():
-    return datetime.now().strftime("%Y-%m-%d")
-
-def _load_entries(user_id, entry_type=None):
-    """Load all entries for a user, optionally filtered by type."""
-    entries = []
-    for filename in sorted(os.listdir(DATA_DIR), reverse=True):
-        if filename.endswith(".json"):
-            filepath = os.path.join(DATA_DIR, filename)
-            try:
-                with open(filepath, "r") as f:
-                    entry = json.load(f)
-                if entry.get("user_id") == user_id:
-                    if entry_type is None or entry.get("type") == entry_type:
-                        entries.append(entry)
-            except (json.JSONDecodeError, KeyError):
-                continue
-    return entries
-
-def _save_entry(entry):
-    """Save a single entry as a JSON file."""
-    entry_id = entry.get("id", _generate_id())
-    entry["id"] = entry_id
-    entry["saved_at"] = _now()
-    filepath = os.path.join(DATA_DIR, f"{entry_id}.json")
-    with open(filepath, "w") as f:
-        json.dump(entry, f, ensure_ascii=False, indent=2)
-    return entry_id
-
-def _load_waitlist():
-    """Load waitlist emails."""
-    if not os.path.exists(WAITLIST_FILE):
-        return []
-    with open(WAITLIST_FILE, "r") as f:
-        return json.load(f)
-
-def _save_to_waitlist(email):
-    """Add email to waitlist."""
-    waitlist = _load_waitlist()
-    if email not in waitlist:
-        waitlist.append({"email": email, "signed_up": _now()})
-        with open(WAITLIST_FILE, "w") as f:
-            json.dump(waitlist, f, ensure_ascii=False, indent=2)
-        return True
-    return False
+# ── Default User (MVP: single user) ───────────────────────────
+def _get_or_create_default_user(db):
+    """Get or create the default user for MVP single-user mode."""
+    user = db.query(User).filter(User.email == "anna@happili.app").first()
+    if not user:
+        user = User(
+            email="anna@happili.app",
+            name="Anna",
+            preferences={"lang": "de", "theme": "light"}
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    return user
 
 # ── Routes: Web App ──────────────────────────────────────────
 @app.route("/")
@@ -79,13 +58,23 @@ def index():
 @app.route("/health")
 def health():
     """Health check for Render."""
+    db = SessionLocal()
+    try:
+        db.execute(func.now())  # Test DB connection
+        db_status = "connected"
+    except Exception as e:
+        db_status = f"error: {str(e)}"
+    finally:
+        db.close()
+
     return jsonify({
         "happili": "🙃",
         "status": "ok",
-        "time": _now()
+        "database": db_status,
+        "time": datetime.utcnow().isoformat(),
     })
 
-# ── Routes: API ──────────────────────────────────────────────
+# ── API: Entries ──────────────────────────────────────────────
 @app.route("/api/entry", methods=["POST"])
 def save_entry():
     """Save a daily check-in or evening review entry."""
@@ -93,83 +82,167 @@ def save_entry():
     if not data:
         return jsonify({"error": "Keine Daten erhalten"}), 400
 
-    entry_type = data.get("type", "unknown")
+    entry_type = data.get("type")
     if entry_type not in ("checkin", "review"):
         return jsonify({"error": f"Unbekannter entry-Typ: {entry_type}"}), 400
 
-    entry = {
-        "id": data.get("id", _generate_id()),
-        "user_id": data.get("user_id", "default"),
-        "type": entry_type,
-        "date": data.get("date", _today()),
-        "happiness": data.get("happiness"),        # 1-10 scale
-        "energy": data.get("energy"),               # 1-10 scale
-        "stress": data.get("stress"),               # 1-10 scale
-        "answers": data.get("answers", {}),         # dict of question answers
-        "notes": data.get("notes", ""),             # free text / voice transcript
-        "gratitude": data.get("gratitude", ""),     # what I'm grateful for
-        "challenge": data.get("challenge", ""),     # biggest challenge today
-        "win": data.get("win", ""),                 # today's win
-        "created_at": _now(),
-    }
+    db = SessionLocal()
+    try:
+        user = _get_or_create_default_user(db)
+        entry_date = date.today()
 
-    entry_id = _save_entry(entry)
-    return jsonify({"status": "ok", "id": entry_id, "message": "Eintrag gespeichert 🙃"})
+        # Validate happiness/energy/stress ranges
+        happiness = data.get("happiness")
+        energy = data.get("energy")
+        stress = data.get("stress")
+
+        for val, name in [(happiness, "happiness"), (energy, "energy"), (stress, "stress")]:
+            if val is not None and (not isinstance(val, (int, float)) or val < 1 or val > 10):
+                return jsonify({"error": f"{name} muss zwischen 1 und 10 liegen"}), 400
+
+        # Check for existing entry today (upsert)
+        existing = db.query(Entry).filter(
+            Entry.user_id == user.id,
+            Entry.entry_date == entry_date,
+            Entry.entry_type == entry_type,
+        ).first()
+
+        if existing:
+            # Update existing entry
+            existing.happiness = happiness
+            existing.energy = energy
+            existing.stress = stress
+            existing.notes = (data.get("notes") or "").strip() or None
+            existing.gratitude = (data.get("gratitude") or "").strip() or None
+            existing.challenge = (data.get("challenge") or "").strip() or None
+            existing.win = (data.get("win") or "").strip() or None
+            existing.answers = data.get("answers")
+            existing.updated_at = datetime.utcnow()
+            entry_id = existing.id
+            action = "aktualisiert"
+        else:
+            # Create new entry
+            entry = Entry(
+                user_id=user.id,
+                entry_type=entry_type,
+                entry_date=entry_date,
+                happiness=happiness,
+                energy=energy,
+                stress=stress,
+                notes=(data.get("notes") or "").strip() or None,
+                gratitude=(data.get("gratitude") or "").strip() or None,
+                challenge=(data.get("challenge") or "").strip() or None,
+                win=(data.get("win") or "").strip() or None,
+                answers=data.get("answers"),
+            )
+            db.add(entry)
+            db.commit()
+            db.refresh(entry)
+            entry_id = entry.id
+            action = "gespeichert"
+
+        return jsonify({
+            "status": "ok",
+            "id": entry_id,
+            "message": f"Eintrag {action} 🙃",
+            "action": action,
+        })
+
+    except Exception as e:
+        db.rollback()
+        return jsonify({"error": f"Server-Fehler: {str(e)}"}), 500
+    finally:
+        db.close()
 
 @app.route("/api/entries", methods=["GET"])
 def get_entries():
-    """Get entries for a user."""
-    user_id = request.args.get("user_id", "default")
-    entry_type = request.args.get("type")
-    limit = int(request.args.get("limit", 30))
+    """Get entries for the default user, optionally filtered."""
+    db = SessionLocal()
+    try:
+        user = _get_or_create_default_user(db)
+        entry_type = request.args.get("type")
+        limit = min(int(request.args.get("limit", 30)), 100)
+        days = int(request.args.get("days", 30))
 
-    entries = _load_entries(user_id, entry_type)
-    return jsonify({
-        "entries": entries[:limit],
-        "total": len(entries),
-        "limit": limit
-    })
+        query = db.query(Entry).filter(Entry.user_id == user.id)
+
+        if entry_type:
+            query = query.filter(Entry.entry_type == entry_type)
+
+        # Date range filter
+        if days:
+            since = date.today() - timedelta(days=days)
+            query = query.filter(Entry.entry_date >= since)
+
+        query = query.order_by(Entry.entry_date.desc(), Entry.created_at.desc())
+
+        entries = query.limit(limit).all()
+        return jsonify({
+            "entries": [e.to_dict() for e in entries],
+            "total": len(entries),
+            "limit": limit,
+        })
+    finally:
+        db.close()
 
 @app.route("/api/stats", methods=["GET"])
 def get_stats():
-    """Get happiness stats for charts."""
-    user_id = request.args.get("user_id", "default")
-    days = int(request.args.get("days", 7))
+    """Get happiness/energy/stress stats for the default user."""
+    db = SessionLocal()
+    try:
+        user = _get_or_create_default_user(db)
+        days = min(int(request.args.get("days", 7)), 90)
 
-    checkins = _load_entries(user_id, "checkin")[:days]
-    reviews = _load_entries(user_id, "review")[:days]
+        since = date.today() - timedelta(days=days)
 
-    stats = {
-        "checkins": [],
-        "reviews": [],
-        "happiness_trend": [],
-        "energy_trend": [],
-        "stress_trend": [],
-    }
+        checkins = db.query(Entry).filter(
+            Entry.user_id == user.id,
+            Entry.entry_type == "checkin",
+            Entry.entry_date >= since,
+        ).order_by(Entry.entry_date.asc()).all()
 
-    for c in reversed(checkins):
-        stats["checkins"].append({
-            "date": c.get("date"),
-            "happiness": c.get("happiness"),
-            "energy": c.get("energy"),
-            "stress": c.get("stress"),
+        happiness_trend = []
+        energy_trend = []
+        stress_trend = []
+
+        for c in checkins:
+            if c.happiness:
+                happiness_trend.append({"date": c.entry_date.isoformat(), "value": c.happiness})
+            if c.energy:
+                energy_trend.append({"date": c.entry_date.isoformat(), "value": c.energy})
+            if c.stress:
+                stress_trend.append({"date": c.entry_date.isoformat(), "value": c.stress})
+
+        # Average happiness
+        if happiness_trend:
+            avg_h = round(sum(d["value"] for d in happiness_trend) / len(happiness_trend), 1)
+        else:
+            avg_h = None
+
+        if energy_trend:
+            avg_e = round(sum(d["value"] for d in energy_trend) / len(energy_trend), 1)
+        else:
+            avg_e = None
+
+        if stress_trend:
+            avg_s = round(sum(d["value"] for d in stress_trend) / len(stress_trend), 1)
+        else:
+            avg_s = None
+
+        return jsonify({
+            "avg_happiness": avg_h,
+            "avg_energy": avg_e,
+            "avg_stress": avg_s,
+            "happiness_trend": happiness_trend,
+            "energy_trend": energy_trend,
+            "stress_trend": stress_trend,
+            "total_entries": len(checkins),
+            "days": days,
         })
-        if c.get("happiness"):
-            stats["happiness_trend"].append({"date": c["date"], "value": c["happiness"]})
-        if c.get("energy"):
-            stats["energy_trend"].append({"date": c["date"], "value": c["energy"]})
-        if c.get("stress"):
-            stats["stress_trend"].append({"date": c["date"], "value": c["stress"]})
+    finally:
+        db.close()
 
-    # Average happiness this week
-    if stats["happiness_trend"]:
-        avg = sum(d["value"] for d in stats["happiness_trend"]) / len(stats["happiness_trend"])
-        stats["avg_happiness"] = round(avg, 1)
-    else:
-        stats["avg_happiness"] = None
-
-    return jsonify(stats)
-
+# ── API: Waitlist ─────────────────────────────────────────────
 @app.route("/api/waitlist", methods=["POST"])
 def join_waitlist():
     """Add email to the waitlist."""
@@ -178,15 +251,54 @@ def join_waitlist():
         return jsonify({"error": "E-Mail erforderlich"}), 400
 
     email = data["email"].strip().lower()
-    is_new = _save_to_waitlist(email)
+    if "@" not in email or "." not in email:
+        return jsonify({"error": "Ungültige E-Mail-Adresse"}), 400
 
-    return jsonify({
-        "status": "ok",
-        "message": "Du bist dabei! 🎉" if is_new else "Du bist bereits eingetragen 🙃",
-        "already_registered": not is_new
-    })
+    db = SessionLocal()
+    try:
+        existing = db.query(WaitlistEntry).filter(WaitlistEntry.email == email).first()
+        if existing:
+            return jsonify({
+                "status": "ok",
+                "message": "Du bist bereits eingetragen 🙃",
+                "already_registered": True,
+            })
+
+        entry = WaitlistEntry(
+            email=email,
+            source=data.get("source", "landing_page"),
+        )
+        db.add(entry)
+        db.commit()
+
+        return jsonify({
+            "status": "ok",
+            "message": "Du bist dabei! 🎉",
+            "already_registered": False,
+        })
+    except Exception as e:
+        db.rollback()
+        return jsonify({"error": f"Server-Fehler: {str(e)}"}), 500
+    finally:
+        db.close()
+
+# ── API: Questions ───────────────────────────────────────────
+@app.route("/api/questions", methods=["GET"])
+def get_questions():
+    """Get active question templates."""
+    db = SessionLocal()
+    try:
+        entry_type = request.args.get("type")
+        query = db.query(Question).filter(Question.is_active == True)
+        if entry_type:
+            query = query.filter(Question.entry_type == entry_type)
+        questions = query.order_by(Question.question_order).all()
+        return jsonify([q.to_dict() for q in questions])
+    finally:
+        db.close()
 
 # ── Run ──────────────────────────────────────────────────────
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=port, debug=debug)
